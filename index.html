@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060d1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="סוכן השקעות" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <title>סוכן השקעות AI</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; background:#060d1f; overflow:hidden; }
+    body {
+      font-family: 'Heebo', sans-serif;
+      color: #e8f0fe;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    .header {
+      background: linear-gradient(135deg, #0d2248, #1a3a6e);
+      border-bottom: 1px solid rgba(240,192,64,0.25);
+      padding: 14px 20px 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#f0c040,#ff8c00); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 16px rgba(240,192,64,.35); flex-shrink:0; }
+    .htitle { font-size:17px; font-weight:900; color:#f0c040; }
+    .hsub { font-size:11px; color:#6a8caa; margin-top:1px; }
+    .htime { text-align:left; font-size:11px; color:#6a8caa; line-height:1.6; }
+    .htime span { color:#adc8e8; font-weight:600; }
+    .tabs { display:flex; background:#080f20; border-bottom:1px solid rgba(255,255,255,.08); flex-shrink:0; }
+    .tab { flex:1; padding:10px 4px; text-align:center; font-size:11px; color:#4a6a8a; border:none; background:transparent; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; font-family:inherit; font-weight:600; }
+    .tab.active { color:#f0c040; border-bottom-color:#f0c040; background:rgba(240,192,64,.06); }
+    .tab-icon { font-size:16px; display:block; margin-bottom:2px; }
+    .content { flex:1; overflow-y:auto; padding:16px; -webkit-overflow-scrolling:touch; }
+    .pane { display:none; }
+    .pane.active { display:block; }
+    .card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .card-gold { background:rgba(240,192,64,.06); border-color:rgba(240,192,64,.2); }
+    .clabel { font-size:11px; font-weight:700; letter-spacing:.5px; margin-bottom:8px; }
+    .clabel.gold { color:#f0c040; }
+    .clabel.blue { color:#7ecfff; }
+    .btn-main { width:100%; padding:15px; background:linear-gradient(135deg,#f0c040,#ff8c00); color:#000; border:none; border-radius:12px; font-size:16px; font-weight:900; font-family:inherit; cursor:pointer; box-shadow:0 4px 24px rgba(240,192,64,.3); transition:all .15s; }
+    .btn-main:active { transform:scale(.97); }
+    .btn-main:disabled { background:#1a2a3a; color:#3a5a7a; box-shadow:none; cursor:not-allowed; transform:none; }
+    .btn-row { display:flex; gap:8px; }
+    .btn-sec { flex:1; padding:11px 8px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.04); color:#6a8caa; border-radius:10px; font-size:13px; font-family:inherit; cursor:pointer; font-weight:600; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+    .stat-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 8px; text-align:center; }
+    .loading-wrap { text-align:center; padding:40px 16px; }
+    .spinner { width:52px; height:52px; margin:0 auto 16px; border:3px solid rgba(240,192,64,.15); border-top-color:#f0c040; border-radius:50%; animation:spin 1s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:14px; }
+    .chip { padding:4px 10px; border-radius:20px; background:rgba(240,192,64,.08); border:1px solid rgba(240,192,64,.2); color:#f0c040; font-size:11px; animation:pulse 2s ease-in-out infinite; }
+    .chip:nth-child(2){animation-delay:.3s} .chip:nth-child(3){animation-delay:.6s} .chip:nth-child(4){animation-delay:.9s}
+    @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+    .report-body { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; font-size:14px; line-height:1.8; }
+    .report-body h2 { color:#f0c040; font-size:16px; margin:20px 0 6px; border-bottom:1px solid rgba(240,192,64,.15); padding-bottom:4px; }
+    .report-body h2:first-child { margin-top:0; }
+    .report-body h3 { color:#7ecfff; font-size:14px; margin:12px 0 4px; }
+    .report-body p { color:#b8cce4; margin-bottom:6px; }
+    .report-body strong { color:#e8f4ff; }
+    .report-body ul { padding-right:16px; color:#b8cce4; margin-bottom:8px; }
+    .report-body li { margin-bottom:3px; }
+    .report-body hr { border:none; border-top:1px solid rgba(255,255,255,.08); margin:12px 0; }
+    .error-box { background:rgba(255,80,80,.08); border:1px solid rgba(255,80,80,.25); border-radius:12px; padding:14px; color:#ff8080; font-size:13px; margin-bottom:12px; line-height:1.7; }
+    .badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; display:inline-block; margin-bottom:8px; }
+    .badge-i { background:rgba(240,192,64,.15); color:#f0c040; border:1px solid rgba(240,192,64,.3); }
+    .badge-g { background:rgba(109,200,122,.15); color:#6dc87a; border:1px solid rgba(109,200,122,.3); }
+    .empty { text-align:center; padding:48px 16px; color:#4a6a8a; }
+    .hist-item { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+    .sched-item { display:flex; gap:14px; align-items:flex-start; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px; margin-bottom:10px; }
+    input[type=password] { width:100%; padding:10px 12px; border-radius:9px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#e8f0fe; font-size:13px; font-family:monospace; outline:none; }
+    input[type=password]:focus { border-color:rgba(240,192,64,.4); }
+    .content::-webkit-scrollbar { width:3px; }
+    .content::-webkit-scrollbar-thumb { background:rgba(240,192,64,.2); border-radius:2px; }
+    .copy-btn { padding:6px 12px; border-radius:8px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:#6a8caa; font-size:12px; cursor:pointer; font-family:inherit; float:left; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo">📈</div>
+    <div>
+      <div class="htitle">סוכן השקעות AI</div>
+      <div class="hsub">Plus500 · ישראל & USA</div>
+    </div>
+  </div>
+  <div class="htime" id="htime"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('dash')" id="tab-dash"><span class="tab-icon">🏠</span>בקרה</button>
+  <button class="tab" onclick="switchTab('report')" id="tab-report"><span class="tab-icon">📊</span>דוח</button>
+  <button class="tab" onclick="switchTab('hist')" id="tab-hist"><span class="tab-icon">📜</span>היסטוריה</button>
+  <button class="tab" onclick="switchTab('sched')" id="tab-sched"><span class="tab-icon">⚙️</span>הגדרות</button>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div class="pane active" id="pane-dash">
+    <div class="card card-gold">
+      <div class="clabel gold">⚡ הפעלה מהירה</div>
+      <div style="font-size:12px;color:#8aa4c0;margin-bottom:12px">מצב עכשיו: <strong id="modeLabel" style="color:#fff">–</strong></div>
+      <button class="btn-main" id="mainBtn" onclick="runMain()">▶ הפעל ניתוח</button>
+    </div>
+    <div class="card">
+      <div class="clabel blue">🎛 הפעלה ידנית</div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="runAnalysis('investment')" id="btnI">📊 ניתוח השקעות</button>
+        <button class="btn-sec" onclick="runAnalysis('general')" id="btnG">📋 סקירה שבועית</button>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div style="font-size:22px">🇮🇱</div><div style="font-size:10px;color:#6a8caa;margin-top:3px">שוק ישראל</div><div style="font-size:12px;font-weight:700;color:#c8deff;margin-top:2px">ת"א 35/125</div></div>
+      <div class="stat-card"><div style="font-size:22px">🇺🇸</div><div style="font-size:10px;color:#6a8caa;margin-top:3px">שוק USA</div><div style="font-size:12px;font-weight:700;color:#c8deff;margin-top:2px">NASDAQ·S&P</div></div>
+      <div class="stat-card"><div style="font-size:22px">🤖</div><div style="font-size:10px;color:#6a8caa;margin-top:3px">AI Engine</div><div style="font-size:12px;font-weight:700;color:#c8deff;margin-top:2px">Claude 4</div></div>
+    </div>
+    <div class="card" style="font-size:12px;color:#6a8caa;line-height:2">
+      <div class="clabel" style="color:#6a8caa">ℹ️ על הסוכן</div>
+      <b style="color:#c8deff">לילות א׳–ו׳:</b> ניתוח שוק + 4+ המלצות עם יעד מחיר וסטופ לוס.<br>
+      <b style="color:#c8deff">מוצאי שבת:</b> סקירה שבועית + תחזית לשבוע הבא.
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="pane" id="pane-report">
+    <div id="rLoading" style="display:none">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div style="color:#f0c040;font-size:17px;font-weight:700">מנתח שוק...</div>
+        <div style="color:#6a8caa;font-size:13px;margin-top:6px">סורק חדשות ישראל ו-USA</div>
+        <div class="chips">
+          <div class="chip">⚡ חדשות</div>
+          <div class="chip">⚡ שוק ישראל</div>
+          <div class="chip">⚡ שוק USA</div>
+          <div class="chip">⚡ המלצות</div>
+        </div>
+      </div>
+    </div>
+    <div id="rError" style="display:none"></div>
+    <div id="rEmpty" class="empty"><div style="font-size:40px;margin-bottom:12px">📊</div><div>לחץ "הפעל ניתוח" בלוח הבקרה</div></div>
+    <div id="rContent" style="display:none">
+      <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <span class="badge" id="rBadge"></span>
+          <div style="font-size:11px;color:#4a6a8a" id="rTime"></div>
+        </div>
+        <button class="copy-btn" onclick="copyReport()">📋 העתק</button>
+      </div>
+      <div class="report-body" id="rBody"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="pane" id="pane-hist">
+    <div id="hEmpty" class="empty"><div style="font-size:40px;margin-bottom:12px">📜</div><div>אין עדיין ניתוחים</div></div>
+    <div id="hList"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="pane" id="pane-sched">
+    <div class="sched-item"><div style="font-size:28px">📊</div><div><div style="font-weight:700;color:#c8deff;font-size:14px;margin-bottom:3px">ראשון – שישי</div><div style="color:#f0c040;font-size:12px;margin-bottom:3px">⏰ 22:00 – 05:00</div><div style="color:#6a8caa;font-size:12px">ניתוח השקעות מלא + 4+ המלצות</div></div></div>
+    <div class="sched-item"><div style="font-size:28px">📋</div><div><div style="font-weight:700;color:#c8deff;font-size:14px;margin-bottom:3px">מוצאי שבת</div><div style="color:#f0c040;font-size:12px;margin-bottom:3px">⏰ 22:00</div><div style="color:#6a8caa;font-size:12px">סקירה שבועית + תחזית</div></div></div>
+
+    <div class="card" style="background:rgba(126,207,255,.04);border-color:rgba(126,207,255,.15);margin-top:8px">
+      <div class="clabel blue">🔑 מפתח Anthropic API</div>
+      <div style="font-size:12px;color:#6a8caa;margin-bottom:10px">נדרש כדי שהניתוח יעבוד</div>
+      <input type="password" id="apiInput" placeholder="sk-ant-api03-..." oninput="saveKey(this.value)" />
+      <div id="keyStatus" style="margin-top:6px;font-size:12px"></div>
+    </div>
+
+    <div class="card" style="font-size:12px;color:#6a8caa;line-height:2;margin-top:4px">
+      <div class="clabel" style="color:#6a8caa">💡 איך מקבלים מפתח?</div>
+      1. פתח: <b style="color:#7ecfff">console.anthropic.com</b><br>
+      2. לחץ <b style="color:#fff">API Keys</b> → <b style="color:#fff">Create Key</b><br>
+      3. העתק והדבק למעלה<br><br>
+      <b style="color:#f0c040">⚠️ עלות:</b> כ-$0.05–0.15 לניתוח
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+let apiKey = localStorage.getItem('apikey') || '';
+let history = JSON.parse(localStorage.getItem('history') || '[]');
+let currentReport = null;
+let loading = false;
+
+window.addEventListener('load', () => {
+  updateClock();
+  setInterval(updateClock, 30000);
+  updateMode();
+  if (apiKey) { document.getElementById('apiInput').value = apiKey; showKeyStatus(apiKey); }
+  renderHistory();
+});
+
+function updateClock() {
+  const n = new Date();
+  document.getElementById('htime').innerHTML = `<span>${n.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})} · ${DAYS[n.getDay()]}</span><br>${n.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`;
+}
+
+function getMode() { return new Date().getDay() === 6 ? 'general' : 'investment'; }
+
+function updateMode() {
+  const m = getMode();
+  document.getElementById('modeLabel').textContent = m === 'investment' ? 'ניתוח השקעות מלא' : 'סקירה שבועית';
+  document.getElementById('mainBtn').textContent = `▶ הפעל ${m === 'investment' ? 'ניתוח השקעות' : 'סקירה שבועית'}`;
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+function saveKey(val) {
+  apiKey = val.trim();
+  localStorage.setItem('apikey', apiKey);
+  showKeyStatus(apiKey);
+}
+
+function showKeyStatus(key) {
+  const el = document.getElementById('keyStatus');
+  if (key.startsWith('sk-ant')) { el.style.color='#6dc87a'; el.textContent='✓ מפתח נשמר ותקין'; }
+  else if (key.length > 0) { el.style.color='#ff8080'; el.textContent='⚠ מפתח לא תקין'; }
+  else { el.textContent=''; }
+}
+
+function runMain() { runAnalysis(getMode()); }
+
+async function runAnalysis(mode) {
+  if (loading) return;
+  if (!apiKey || !apiKey.startsWith('sk-ant')) {
+    switchTab('sched');
+    alert('נא להכניס מפתח API בהגדרות');
+    return;
+  }
+  loading = true;
+  setBtns(true);
+  switchTab('report');
+  showState('loading');
+
+  const userMsg = mode === 'investment'
+    ? `בצע ניתוח שוק מקיף לבוקר של ${new Date().toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}. חפש חדשות עדכניות מישראל ומארה"ב, נתוני שוק עדכניים, מגמות. הכן דוח השקעות מלא בעברית עם לפחות 4 המלצות ספציפיות לפלטפורמת Plus500 כולל מחיר כניסה, יעד מחיר וסטופ לוס.`
+    : `בצע סקירה שבועית כללית של השוקות הפיננסיים בעברית. סכם את השבוע החולף בשוק ישראל ובארה"ב והצג תחזית לשבוע הבא.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: mode === 'investment' ? PROMPT_INVEST : PROMPT_GENERAL,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `שגיאה ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    if (!text) throw new Error('לא התקבל תוכן');
+
+    currentReport = { text, mode, ts: new Date().toLocaleString('he-IL') };
+    history.unshift(currentReport);
+    if (history.length > 20) history = history.slice(0, 20);
+    localStorage.setItem('history', JSON.stringify(history));
+    renderHistory();
+    showReport(currentReport);
+
+  } catch(e) {
+    showError(e.message);
+  } finally {
+    loading = false;
+    setBtns(false);
+  }
+}
+
+function setBtns(d) {
+  ['mainBtn','btnI','btnG'].forEach(id => { const el = document.getElementById(id); if(el) el.disabled = d; });
+}
+
+function showState(s) {
+  document.getElementById('rLoading').style.display = s==='loading' ? 'block' : 'none';
+  document.getElementById('rError').style.display = s==='error' ? 'block' : 'none';
+  document.getElementById('rEmpty').style.display = s==='empty' ? 'block' : 'none';
+  document.getElementById('rContent').style.display = s==='report' ? 'block' : 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('rError');
+  el.className = 'error-box';
+  el.innerHTML = `⚠️ שגיאה: ${msg}<br><small style="opacity:.7">בדוק שמפתח ה-API תקין בהגדרות ⚙️</small>`;
+  showState('error');
+}
+
+function showReport({text, mode, ts}) {
+  const b = document.getElementById('rBadge');
+  b.className = 'badge ' + (mode==='investment' ? 'badge-i' : 'badge-g');
+  b.textContent = mode==='investment' ? '📊 ניתוח השקעות' : '📋 סקירה שבועית';
+  document.getElementById('rTime').textContent = ts;
+  document.getElementById('rBody').innerHTML = md(text);
+  showState('report');
+}
+
+function md(t) {
+  return t
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+    .replace(/^(?!<[hul]).+$/gm, m => m.trim() ? `<p>${m}</p>` : '')
+    .replace(/---/g, '<hr>');
+}
+
+function copyReport() {
+  if (currentReport) navigator.clipboard.writeText(currentReport.text).then(() => {
+    const b = document.querySelector('.copy-btn');
+    b.textContent = '✓ הועתק!';
+    setTimeout(() => b.textContent = '📋 העתק', 2000);
+  });
+}
+
+function renderHistory() {
+  const list = document.getElementById('hList');
+  const empty = document.getElementById('hEmpty');
+  if (!history.length) { empty.style.display='block'; list.innerHTML=''; return; }
+  empty.style.display = 'none';
+  list.innerHTML = history.map((h,i) => `
+    <div class="hist-item" onclick="loadHist(${i})">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:12px;font-weight:700;color:${h.mode==='investment'?'#f0c040':'#6dc87a'}">${h.mode==='investment'?'📊 ניתוח השקעות':'📋 סקירה שבועית'}</span>
+        <span style="font-size:11px;color:#4a6a8a">${h.ts}</span>
+      </div>
+      <div style="font-size:12px;color:#6a8caa">${h.text.replace(/<[^>]+>/g,'').slice(0,100)}...</div>
+    </div>`).join('');
+}
+
+function loadHist(i) { currentReport = history[i]; showReport(currentReport); switchTab('report'); }
+
+const PROMPT_INVEST = `אתה סוכן השקעות מקצועי. הכן דוח בוקר מקיף בעברית למשקיע שמשתמש בפלטפורמת Plus500.
+
+## 🌍 סקירת שוקות
+- נאסד"ק, S&P500, דאו ג'ונס
+- ת"א 35, ת"א 125
+- מגמות מרכזיות
+
+## 📰 חדשות משמעותיות
+5-7 חדשות שמשפיעות על השוק היום (ישראל + USA)
+
+## 📊 נתונים וסטטיסטיקה
+- תנועות מחיר בולטות
+- VIX ומדדי סנטימנט
+
+## 💡 המלצות השקעה - לפחות 4 אופציות
+לכל המלצה: שם + סימבול, מחיר כניסה, יעד מחיר, סטופ לוס, אופק זמן, נימוק, סיכון 🟢/🟡/🔴
+
+## ⚠️ סיכונים לתשומת לב
+
+## 📋 סיכום מהיר
+3 משפטים להחלטה מיידית`;
+
+const PROMPT_GENERAL = `אתה אנליסט פיננסי מקצועי. הכן סקירה שבועית בעברית.
+
+## 📅 סיכום שבועי
+- ביצועי מדדים: ת"א 35/125, S&P500, נאסד"ק
+- מנצחים ומפסידים השבוע
+
+## 📰 אירועים מרכזיים השבוע
+
+## 🔮 מבט לשבוע הבא
+- אירועים כלכליים חשובים
+- דיווחים רבעוניים
+- תחזית כללית`;
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
